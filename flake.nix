@@ -54,7 +54,7 @@
       memexReleasePackages = {
         aarch64-darwin = {
           asset = "macos-arm64";
-          hash = "sha256-fCCCl0jDOcSrz16vBnPzHWYDSvSnUijuBe46WJZdWxg=";
+          hash = "sha256-Kg3QazjhC0hGt/ZXZGe1nM5SuS3ys3I0PNbU5ZgVLQo=";
         };
       };
       supportedSystems = builtins.attrNames codexReleasePackages;
