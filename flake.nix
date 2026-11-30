@@ -6,7 +6,7 @@
     codex.url = "github:openai/codex?ref=rust-v0.172.0";
 
     memex = {
-      url = "github:nicosuave/memex?ref=v0.31.1";
+      url = "github:nicosuave/memex?ref=v0.34.0";
       flake = false;
     };
 
@@ -54,7 +54,7 @@
       memexReleasePackages = {
         aarch64-darwin = {
           asset = "macos-arm64";
-          hash = "sha256-fCCCl0jDOcSrz16vBnPzHWYDSvSnUijuBe46WJZdWxg=";
+          hash = "sha256-Kg3QazjhC0hGt/ZXZGe1nM5SuS3ys3I0PNbU5ZgVLQo=";
         };
       };
       supportedSystems = builtins.attrNames codexReleasePackages;
