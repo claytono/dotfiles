@@ -136,6 +136,55 @@ in {
       index_service_mode = "continuous";
       index_service_poll_interval = memexPollInterval;
       index_service_plist = "${config.home.homeDirectory}/Library/LaunchAgents/com.memex.index.plist";
+
+      # Keep credentials out of the local index, not just out of what leaves
+      # the Mac. The built-in rules miss how secrets reach transcripts here:
+      # API keys in URLs, lowercase YAML/JSON fields, kubeconfigs, cookies,
+      # curl -u and op item edit. Changing these patterns reparses and
+      # re-embeds the whole index, as does a memex release that changes the
+      # built-in rules.
+      redaction = {
+        enabled = true;
+        egress = true;
+        patterns = [
+          # Keys in URL query strings (cross-seed and *arr ?apikey=,
+          # X-Plex-Token), when the value mixes letters and digits.
+          ''[?&](?i:apikey|api_key|api-key|x-plex-token|access_token|auth_token|token|auth|key|password|pass)=(?<secret>[A-Za-z0-9_\-.~%]*[0-9][A-Za-z0-9_\-.~%]*[A-Za-z][A-Za-z0-9_\-.~%]*|[A-Za-z0-9_\-.~%]*[A-Za-z][A-Za-z0-9_\-.~%]*[0-9][A-Za-z0-9_\-.~%]*)''
+          # `name: value`, `name=value` or "name": "value" where the name
+          # ends in a credential word (client_secret, db_password,
+          # unifi_api_key, rawcookie) and the value mixes letters and
+          # digits, which skips Secret key names, CONSTANTS and paths.
+          ''(?i:[a-z0-9_.\-]*(?:password|passwd|passphrase|secret|token|apikey|api[_\-]key|secret[_\-]key|(?:private|encryption|access|auth|master|signing|admin)[_\-]?key|psk|cookie))\\?["']?[ \t]*(?::|=|=>)[ \t]*\\?["']?(?<secret>[^\s"'`\\,;{}\[\]<>()|&$]*[0-9][^\s"'`\\,;{}\[\]<>()|&$]*[A-Za-z][^\s"'`\\,;{}\[\]<>()|&$]*|[^\s"'`\\,;{}\[\]<>()|&$]*[A-Za-z][^\s"'`\\,;{}\[\]<>()|&$]*[0-9][^\s"'`\\,;{}\[\]<>()|&$]*)''
+          # Kubeconfig client private keys.
+          ''client-key-data:[ \t]*(?<secret>[A-Za-z0-9+/=]{16,})''
+          # curl/wget -u user:password, also -uuser:password and
+          # --user=user:password. The password may contain @; a $VAR or
+          # {template} reference is left alone.
+          ''(?:^|[\s'"=])(?:-u[ \t]*|--user[ \t=]+)["']?[^\s:"'\-][^\s:"']*:(?<secret>[^\s"'$\{][^\s"']{2,})''
+          # Notion integration tokens.
+          ''(?<secret>(?:ntn|secret)_[A-Za-z0-9]{40,})''
+          # 1Password field assignments: 'API Token[password]=...'.
+          ''\[(?:password|concealed)\]=(?<secret>[^\s"'\\]+)''
+          # First cookie in Set-Cookie and Cookie headers.
+          ''(?i:set-cookie|cookie)["']?[ \t]*:[ \t]*["']?[^=;\s"']+=(?<secret>[^;\s"'\\]{8,})''
+          # Further session-like cookies in a Cookie header.
+          '';[ \t]*[A-Za-z0-9_.\-]*(?i:sess|sid|auth|token|csrf|login|remember)[A-Za-z0-9_.\-]*=(?<secret>[^;\s"'\\]*[0-9][^;\s"'\\]*[A-Za-z][^;\s"'\\]*|[^;\s"'\\]*[A-Za-z][^;\s"'\\]*[0-9][^;\s"'\\]*)''
+          # Token and key headers beyond X-API-Key: X-Plex-Token,
+          # X-API-Token, X-Auth-Key.
+          ''(?i:x-[a-z\-]*(?:token|key|auth)|api-token)["']?[ \t]*:[ \t]*["']?(?<secret>[A-Za-z0-9._~+/=\-]{8,})''
+          # The same credential names with a double- or single-quoted
+          # value, where punctuation such as $ ; ( | belongs to the
+          # value. Still needs letters and digits, and a value starting
+          # with $ or { is a variable or template reference.
+          ''(?i:[a-z0-9_.\-]*(?:password|passwd|passphrase|secret|token|apikey|api[_\-]key|secret[_\-]key|(?:private|encryption|access|auth|master|signing|admin)[_\-]?key|psk|cookie))\\?["']?[ \t]*(?::|=|=>)[ \t]*\\?"(?<secret>[0-9][^"\\\s]*[A-Za-z][^"\\\s]*|[A-Za-z][^"\\\s]*[0-9][^"\\\s]*|[^"\\\s$\{0-9A-Za-z][^"\\\s]*(?:[0-9][^"\\\s]*[A-Za-z]|[A-Za-z][^"\\\s]*[0-9])[^"\\\s]*)''
+          ''(?i:[a-z0-9_.\-]*(?:password|passwd|passphrase|secret|token|apikey|api[_\-]key|secret[_\-]key|(?:private|encryption|access|auth|master|signing|admin)[_\-]?key|psk|cookie))\\?["']?[ \t]*(?::|=|=>)[ \t]*\\?'(?<secret>[0-9][^'\\\s]*[A-Za-z][^'\\\s]*|[A-Za-z][^'\\\s]*[0-9][^'\\\s]*|[^'\\\s$\{0-9A-Za-z][^'\\\s]*(?:[0-9][^'\\\s]*[A-Za-z]|[A-Za-z][^'\\\s]*[0-9])[^'\\\s]*)''
+        ];
+        sensitive_files = [
+          "secrets.yaml"
+          "secrets.yml"
+          "*.kubeconfig"
+        ];
+      };
     };
   };
 
