@@ -26,6 +26,18 @@
       "depNameTemplate": "nicosuave/memex",
       "datasourceTemplate": "github-releases",
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^flake\\.nix$/"
+      ],
+      "matchStrings": [
+        "keenable\\s*=\\s*\\{\\s*url\\s*=\\s*\"github:keenableai/keenable-cli\\?ref=(?<currentValue>v\\d+\\.\\d+\\.\\d+)\";"
+      ],
+      "depNameTemplate": "keenableai/keenable-cli",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
     }
   ],
   "packageRules": [
@@ -54,12 +66,13 @@
         "github-releases"
       ],
       "matchDepNames": [
-        "nicosuave/memex"
+        "nicosuave/memex",
+        "keenableai/keenable-cli"
       ],
       "addLabels": [
         "nix"
       ],
-      "description": "Label memex releases, which keep the shared 14-day wait and manual review"
+      "description": "Label memex and keenable-cli releases, which keep the shared 14-day wait and manual review"
     }
   ]
 }

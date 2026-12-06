@@ -1,4 +1,4 @@
-{ config, pkgs, lib, codexPkg, memexPkg, memexSource, ... }:
+{ config, pkgs, lib, codexPkg, keenablePkg, memexPkg, memexSource, ... }:
 
 let
   username = "coneill";
@@ -302,6 +302,8 @@ in {
     htop
     jq
     k9s
+    keenablePkg
+    ketch
     kubecolor
     kubectx
     kubectl

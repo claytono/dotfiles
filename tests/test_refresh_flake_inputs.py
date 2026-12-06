@@ -324,6 +324,42 @@ class FlakeReleasePackagingTest(unittest.TestCase):
                 record["url"].endswith(f"-{expected_assets[system]}.tar.gz")
             )
 
+    def test_keenable_refresh_manifest_tracks_release_packages(self):
+        result = subprocess.run(
+            ["nix", "eval", "--json", ".#lib.refreshableFixedOutputs"],
+            cwd=SCRIPT_PATH.parent.parent,
+            check=True,
+            text=True,
+            capture_output=True,
+        )
+        records = json.loads(result.stdout)
+        keenable_records = [
+            record for record in records if record.get("input") == "keenable"
+        ]
+
+        expected_targets = {
+            "aarch64-darwin": "aarch64-apple-darwin",
+            "aarch64-linux": "aarch64-unknown-linux-musl",
+            "x86_64-linux": "x86_64-unknown-linux-musl",
+        }
+        self.assertEqual(3, len(keenable_records))
+        self.assertEqual(
+            set(expected_targets),
+            {record["attrPath"][1] for record in keenable_records},
+        )
+        for record in keenable_records:
+            system = record["attrPath"][1]
+            self.assertEqual("flake.nix", record["file"])
+            self.assertEqual("sha256", record["hashType"])
+            self.assertEqual("keenableReleasePackages", record["attrPath"][0])
+            self.assertEqual("hash", record["attrPath"][-1])
+            self.assertIn("/keenableai/keenable-cli/releases/download/v", record["url"])
+            self.assertTrue(
+                record["url"].endswith(
+                    f"/keenable-cli-{expected_targets[system]}.tar.gz"
+                )
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

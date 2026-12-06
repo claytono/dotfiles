@@ -89,6 +89,23 @@
         "type": "github"
       }
     },
+    "keenable": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796046091,
+        "narHash": "sha256-URNdRZMYX+bX/pFa2ooR6Y2SvSB3tD15GQ2ob8hCA+s=",
+        "owner": "keenableai",
+        "repo": "keenable-cli",
+        "rev": "698ded933f5b0ae8c7f23258bfc1d3cde40a10d4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "keenableai",
+        "ref": "v0.12.0",
+        "repo": "keenable-cli",
+        "type": "github"
+      }
+    },
     "memex": {
       "flake": false,
       "locked": {
@@ -224,6 +241,7 @@
       "inputs": {
         "codex": "codex",
         "home-manager": "home-manager",
+        "keenable": "keenable",
         "memex": "memex",
         "nix-search-cli": "nix-search-cli",
         "nixpkgs": "nixpkgs_3",
