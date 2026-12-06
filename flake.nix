@@ -10,6 +10,11 @@
       flake = false;
     };
 
+    keenable = {
+      url = "github:keenableai/keenable-cli?ref=v0.12.0";
+      flake = false;
+    };
+
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -26,7 +31,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, codex, memex, home-manager, nix-search-cli, strace-macos }:
+  outputs = { self, nixpkgs, codex, memex, keenable, home-manager, nix-search-cli, strace-macos }:
     let
       pkgsFor = system: nixpkgs.legacyPackages.${system};
       codexSource = codex.outPath;
@@ -57,6 +62,23 @@
           hash = "sha256-Kg3QazjhC0hGt/ZXZGe1nM5SuS3ys3I0PNbU5ZgVLQo=";
         };
       };
+      keenableVersion =
+        (builtins.fromTOML (builtins.readFile (keenable + "/Cargo.toml")))
+        .package.version;
+      keenableReleasePackages = {
+        aarch64-darwin = {
+          target = "aarch64-apple-darwin";
+          hash = "sha256-jg556/D50Hn+G7WRpfotflnEVEE3a2/6NSmlmPPSDsk=";
+        };
+        aarch64-linux = {
+          target = "aarch64-unknown-linux-musl";
+          hash = "sha256-8I+NzsoKE5wHaGy691c5JBxw0z7c1joiJuDRlBcEKmw=";
+        };
+        x86_64-linux = {
+          target = "x86_64-unknown-linux-musl";
+          hash = "sha256-qxhYfp/kvUdyWEmJ9+P/Vx7ozf3HgRp3zp4f+n9goEY=";
+        };
+      };
       supportedSystems = builtins.attrNames codexReleasePackages;
       memexSystems = builtins.attrNames memexReleasePackages;
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
@@ -78,7 +100,16 @@
           url = "https://github.com/nicosuave/memex/releases/download/v${memexVersion}/memex-${memexVersion}-${release.asset}.tar.gz";
           hashType = "sha256";
         }) memexSystems;
-      refreshableFixedOutputs = codexFixedOutputs ++ memexFixedOutputs;
+      keenableFixedOutputs = map (system:
+        let release = keenableReleasePackages.${system};
+        in {
+          input = "keenable";
+          file = "flake.nix";
+          attrPath = [ "keenableReleasePackages" system "hash" ];
+          url = "https://github.com/keenableai/keenable-cli/releases/download/v${keenableVersion}/keenable-cli-${release.target}.tar.gz";
+          hashType = "sha256";
+        }) supportedSystems;
+      refreshableFixedOutputs = codexFixedOutputs ++ memexFixedOutputs ++ keenableFixedOutputs;
       codexPackage = {
         fetchurl,
         lib,
@@ -178,6 +209,62 @@
         });
       memexPkgFor = system: (pkgsFor system).callPackage memexPackage {
       };
+      keenablePackage = {
+        fetchurl,
+        installShellFiles,
+        lib,
+        stdenvNoCC,
+        versionCheckHook,
+        installShellCompletions ? stdenvNoCC.buildPlatform.canExecute stdenvNoCC.hostPlatform,
+        ...
+      }:
+        let release = keenableReleasePackages.${stdenvNoCC.hostPlatform.system};
+        in stdenvNoCC.mkDerivation (finalAttrs: {
+          pname = "keenable-cli";
+          version = keenableVersion;
+
+          src = fetchurl {
+            url = "https://github.com/keenableai/keenable-cli/releases/download/v${finalAttrs.version}/keenable-cli-${release.target}.tar.gz";
+            hash = release.hash;
+          };
+
+          nativeBuildInputs = [
+            installShellFiles
+          ];
+
+          dontConfigure = true;
+          dontBuild = true;
+
+          installPhase = ''
+            runHook preInstall
+
+            install -Dm755 keenable $out/bin/keenable
+            installManPage man/man1/*.1
+
+            runHook postInstall
+          '';
+
+          postInstall = lib.optionalString installShellCompletions ''
+            installShellCompletion --cmd keenable \
+              --bash <($out/bin/keenable completion bash) \
+              --fish <($out/bin/keenable completion fish) \
+              --zsh <($out/bin/keenable completion zsh)
+          '';
+
+          doInstallCheck = true;
+          nativeInstallCheckInputs = [ versionCheckHook ];
+
+          meta = {
+            description = "Keenable web search and page fetch for AI agents";
+            homepage = "https://github.com/keenableai/keenable-cli";
+            changelog = "https://github.com/keenableai/keenable-cli/blob/v${finalAttrs.version}/CHANGELOG.md";
+            license = lib.licenses.mit;
+            mainProgram = "keenable";
+            platforms = supportedSystems;
+          };
+        });
+      keenablePkgFor = system: (pkgsFor system).callPackage keenablePackage {
+      };
       homeConfigurationFor = system:
         home-manager.lib.homeManagerConfiguration {
           pkgs = pkgsFor system;
@@ -188,6 +275,7 @@
           extraSpecialArgs = {
             inherit memexSource nix-search-cli strace-macos;
             codexPkg = codexPkgFor system;
+            keenablePkg = keenablePkgFor system;
             memexPkg = if builtins.hasAttr system memexReleasePackages then memexPkgFor system else null;
           };
         };
@@ -198,13 +286,14 @@
         }) supportedSystems);
     in {
       lib = {
-        inherit codexReleasePackages memexReleasePackages memexSource refreshableFixedOutputs supportedSystems;
+        inherit codexReleasePackages keenableReleasePackages memexReleasePackages memexSource refreshableFixedOutputs supportedSystems;
       };
 
       packages = forAllSystems (system:
         {
           codex = codexPkgFor system;
           default = codexPkgFor system;
+          keenable = keenablePkgFor system;
         }
         // nixpkgs.lib.optionalAttrs (builtins.hasAttr system memexReleasePackages) {
           memex = memexPkgFor system;
