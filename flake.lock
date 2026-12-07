@@ -109,16 +109,16 @@
     "memex": {
       "flake": false,
       "locked": {
-        "lastModified": 1794277678,
-        "narHash": "sha256-/vvUaAWBdmp7kTBOOhV9UmJ9xCN3sUjZo7s6Tn8JbS8=",
+        "lastModified": 1795284848,
+        "narHash": "sha256-nPW/PVudstDPOpMSqDdd/C31sgNMZOH3vW+8SfOiewQ=",
         "owner": "nicosuave",
         "repo": "memex",
-        "rev": "162ad65849ceef92864c54bed4747a5376570620",
+        "rev": "766ffd42dca7a77d0264277be8339e55b355c58f",
         "type": "github"
       },
       "original": {
         "owner": "nicosuave",
-        "ref": "v0.34.0",
+        "ref": "v0.34.1",
         "repo": "memex",
         "type": "github"
       }
