@@ -6,16 +6,16 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1795474117,
-        "narHash": "sha256-MDLBCNRb/1DNPZWegnF2yFDQU4IdSsgQcYOh0JV3EN8=",
+        "lastModified": 1796343613,
+        "narHash": "sha256-JkvW9yFohZqonbZNXoyEdsf7Sg1fEH7s1EmZZTN+l90=",
         "owner": "openai",
         "repo": "codex",
-        "rev": "3d86e43b075adeba2193ec5c22ac92f55afd82e6",
+        "rev": "2d42293d1d32079068f1e4ed8aa70fdbf146ec01",
         "type": "github"
       },
       "original": {
         "owner": "openai",
-        "ref": "rust-v0.172.0",
+        "ref": "rust-v0.174.0",
         "repo": "codex",
         "type": "github"
       }
