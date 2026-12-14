@@ -59,7 +59,7 @@
       memexReleasePackages = {
         aarch64-darwin = {
           asset = "macos-arm64";
-          hash = "sha256-+RbpXN/Jv1fMS01kqxOh92CadKe4yOSlFEGX0tidaK8=";
+          hash = "sha256-7pF7BZ56Z3mtkgJhJt77DGv8y/LkHzzd1jJbhDi8grc=";
         };
       };
       keenableVersion =
