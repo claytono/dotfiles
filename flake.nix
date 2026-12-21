@@ -6,7 +6,7 @@
     codex.url = "github:openai/codex?ref=rust-v0.179.0";
 
     memex = {
-      url = "github:nicosuave/memex?ref=v0.36.0";
+      url = "github:nicosuave/memex?ref=v0.37.0";
       flake = false;
     };
 
