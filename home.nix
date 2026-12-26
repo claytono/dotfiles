@@ -127,11 +127,15 @@ in {
     enable = true;
     package = memexWithSharedCache;
     settings = {
-      # Embed on the cluster's Ollama GPU over Tailscale, sharing the model
-      # karakeep already keeps loaded, instead of on the Mac CPU.
+      # Embed with EmbeddingGemma 2 on hajnal's mlx-serve over Tailscale,
+      # instead of on the Mac CPU.
       embeddings = "remote";
-      model = "snowflake-arctic-embed2:mine";
-      embedding_base_url = "https://ollama.cow-banjo.ts.net/v1";
+      model = "embeddinggemma-2-8bit";
+      embedding_base_url = "http://hajnal.cow-banjo.ts.net:11234/v1";
+      # mlx-serve needs no key. Without this, memex falls back to
+      # OPENAI_API_KEY and refuses to send it over plain http. Nothing sets
+      # this variable.
+      embedding_api_key_env = "MEMEX_EMBEDDING_NO_KEY";
       auto_index_on_search = false;
       index_service_mode = "continuous";
       index_service_poll_interval = memexPollInterval;
