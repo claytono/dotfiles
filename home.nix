@@ -136,6 +136,10 @@ in {
       # OPENAI_API_KEY and refuses to send it over plain http. Nothing sets
       # this variable.
       embedding_api_key_env = "MEMEX_EMBEDDING_NO_KEY";
+      # memex sends 64 inputs per request by default. hajnal works on one
+      # request at a time, so a batch that big makes every other client
+      # wait behind it.
+      embedding_batch_size = 8;
       auto_index_on_search = false;
       index_service_mode = "continuous";
       index_service_poll_interval = memexPollInterval;
