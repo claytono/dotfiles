@@ -11,7 +11,7 @@
     };
 
     keenable = {
-      url = "github:keenableai/keenable-cli?ref=v0.12.0";
+      url = "github:keenableai/keenable-cli?ref=v0.13.1";
       flake = false;
     };
 
