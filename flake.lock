@@ -92,16 +92,16 @@
     "keenable": {
       "flake": false,
       "locked": {
-        "lastModified": 1796046091,
-        "narHash": "sha256-URNdRZMYX+bX/pFa2ooR6Y2SvSB3tD15GQ2ob8hCA+s=",
+        "lastModified": 1797078722,
+        "narHash": "sha256-S8PHjI/0iZfh8XK4KwC+yNDqMwO6HDxDwuu8iZk9hds=",
         "owner": "keenableai",
         "repo": "keenable-cli",
-        "rev": "698ded933f5b0ae8c7f23258bfc1d3cde40a10d4",
+        "rev": "9c6611ba3aaaed54f6bae6815c5cb74d3c5f7bcf",
         "type": "github"
       },
       "original": {
         "owner": "keenableai",
-        "ref": "v0.12.0",
+        "ref": "v0.13.1",
         "repo": "keenable-cli",
         "type": "github"
       }
