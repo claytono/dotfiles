@@ -68,15 +68,15 @@
       keenableReleasePackages = {
         aarch64-darwin = {
           target = "aarch64-apple-darwin";
-          hash = "sha256-jg556/D50Hn+G7WRpfotflnEVEE3a2/6NSmlmPPSDsk=";
+          hash = "sha256-GyteodQtXYfgdjJPHJB1M3Ux/5egimx5FAVb8wbLlQU=";
         };
         aarch64-linux = {
           target = "aarch64-unknown-linux-musl";
-          hash = "sha256-8I+NzsoKE5wHaGy691c5JBxw0z7c1joiJuDRlBcEKmw=";
+          hash = "sha256-rsUD+0MwKocYYnueonlMuB++ucDcNsEtX/0ZcoAIj4c=";
         };
         x86_64-linux = {
           target = "x86_64-unknown-linux-musl";
-          hash = "sha256-qxhYfp/kvUdyWEmJ9+P/Vx7ozf3HgRp3zp4f+n9goEY=";
+          hash = "sha256-ZTvXZF1swaMuje26W/bqyya2sUsQv9HTEDBHeHAunNc=";
         };
       };
       supportedSystems = builtins.attrNames codexReleasePackages;
