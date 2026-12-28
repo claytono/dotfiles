@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
-    codex.url = "github:openai/codex?ref=rust-v0.179.0";
+    codex.url = "github:openai/codex?ref=rust-v0.180.0";
 
     memex = {
       url = "github:nicosuave/memex?ref=v0.37.0";
