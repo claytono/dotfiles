@@ -1,4 +1,4 @@
-{ config, pkgs, lib, codexPkg, keenablePkg, memexPkg, memexSource, ... }:
+{ config, pkgs, lib, codexPkg, himalayaPkg, keenablePkg, memexPkg, memexSource, ... }:
 
 let
   username = "coneill";
@@ -247,6 +247,16 @@ in {
     source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/src/dotfiles/.config/ghostty/config";
   };
 
+  # macOS only: the API token is in the login Keychain, read when himalaya runs
+  xdg.configFile."himalaya/config.toml" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    text = ''
+      [accounts.fastmail]
+      default = true
+      jmap.server = "https://api.fastmail.com/jmap/session"
+      jmap.auth.bearer.token.command = ["/usr/bin/security", "find-generic-password", "-s", "fastmail-himalaya", "-a", "api-token", "-w"]
+    '';
+  };
+
   home.file.".bash_profile".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/src/dotfiles/.bash_profile";
   home.file.".bashrc".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/src/dotfiles/.bashrc";
   home.file.".agents/skills/memex-search" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
@@ -349,6 +359,7 @@ in {
     coreutils-partial
     ts-only
     dagu
+    himalayaPkg
   ];
 
   launchd.agents.dagu = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
