@@ -15,6 +15,11 @@
       flake = false;
     };
 
+    himalaya = {
+      url = "github:pimalaya/himalaya?ref=v3.0.0";
+      flake = false;
+    };
+
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -31,7 +36,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, codex, memex, keenable, home-manager, nix-search-cli, strace-macos }:
+  outputs = { self, nixpkgs, codex, memex, keenable, himalaya, home-manager, nix-search-cli, strace-macos }:
     let
       pkgsFor = system: nixpkgs.legacyPackages.${system};
       codexSource = codex.outPath;
@@ -79,8 +84,17 @@
           hash = "sha256-ZTvXZF1swaMuje26W/bqyya2sUsQv9HTEDBHeHAunNc=";
         };
       };
+      himalayaVersion =
+        (builtins.fromTOML (builtins.readFile (himalaya + "/Cargo.toml")))
+        .package.version;
+      himalayaReleasePackages = {
+        aarch64-darwin = {
+          hash = "sha256-lmjoJMfVGM4NtPAaEKovao1sYxsDpK0gxKuljxnYXMs=";
+        };
+      };
       supportedSystems = builtins.attrNames codexReleasePackages;
       memexSystems = builtins.attrNames memexReleasePackages;
+      himalayaSystems = builtins.attrNames himalayaReleasePackages;
       forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
       codexFixedOutputs = map (system:
         let release = codexReleasePackages.${system};
@@ -109,7 +123,14 @@
           url = "https://github.com/keenableai/keenable-cli/releases/download/v${keenableVersion}/keenable-cli-${release.target}.tar.gz";
           hashType = "sha256";
         }) supportedSystems;
-      refreshableFixedOutputs = codexFixedOutputs ++ memexFixedOutputs ++ keenableFixedOutputs;
+      himalayaFixedOutputs = map (system: {
+        input = "himalaya";
+        file = "flake.nix";
+        attrPath = [ "himalayaReleasePackages" system "hash" ];
+        url = "https://github.com/pimalaya/himalaya/releases/download/v${himalayaVersion}/himalaya.${system}.tgz";
+        hashType = "sha256";
+      }) himalayaSystems;
+      refreshableFixedOutputs = codexFixedOutputs ++ memexFixedOutputs ++ keenableFixedOutputs ++ himalayaFixedOutputs;
       codexPackage = {
         fetchurl,
         lib,
@@ -265,6 +286,61 @@
         });
       keenablePkgFor = system: (pkgsFor system).callPackage keenablePackage {
       };
+      himalayaPackage = {
+        fetchurl,
+        installShellFiles,
+        lib,
+        stdenvNoCC,
+        versionCheckHook,
+        ...
+      }:
+        let
+          inherit (stdenvNoCC.hostPlatform) system;
+          release = himalayaReleasePackages.${system};
+        in stdenvNoCC.mkDerivation (finalAttrs: {
+          pname = "himalaya";
+          version = himalayaVersion;
+
+          src = fetchurl {
+            url = "https://github.com/pimalaya/himalaya/releases/download/v${finalAttrs.version}/himalaya.${system}.tgz";
+            hash = release.hash;
+          };
+          sourceRoot = ".";
+
+          nativeBuildInputs = [
+            installShellFiles
+          ];
+
+          dontConfigure = true;
+          dontBuild = true;
+
+          installPhase = ''
+            runHook preInstall
+
+            install -Dm755 himalaya $out/bin/himalaya
+            installManPage share/man/*
+            installShellCompletion --cmd himalaya \
+              --bash share/completions/himalaya.bash \
+              --fish share/completions/himalaya.fish \
+              --zsh share/completions/_himalaya
+
+            runHook postInstall
+          '';
+
+          doInstallCheck = true;
+          nativeInstallCheckInputs = [ versionCheckHook ];
+
+          meta = {
+            description = "CLI to manage emails";
+            homepage = "https://github.com/pimalaya/himalaya";
+            changelog = "https://github.com/pimalaya/himalaya/releases/tag/v${finalAttrs.version}";
+            license = with lib.licenses; [ asl20 mit ];
+            mainProgram = "himalaya";
+            platforms = himalayaSystems;
+          };
+        });
+      himalayaPkgFor = system: (pkgsFor system).callPackage himalayaPackage {
+      };
       homeConfigurationFor = system:
         home-manager.lib.homeManagerConfiguration {
           pkgs = pkgsFor system;
@@ -275,6 +351,7 @@
           extraSpecialArgs = {
             inherit memexSource nix-search-cli strace-macos;
             codexPkg = codexPkgFor system;
+            himalayaPkg = if builtins.hasAttr system himalayaReleasePackages then himalayaPkgFor system else null;
             keenablePkg = keenablePkgFor system;
             memexPkg = if builtins.hasAttr system memexReleasePackages then memexPkgFor system else null;
           };
@@ -286,7 +363,7 @@
         }) supportedSystems);
     in {
       lib = {
-        inherit codexReleasePackages keenableReleasePackages memexReleasePackages memexSource refreshableFixedOutputs supportedSystems;
+        inherit codexReleasePackages himalayaReleasePackages keenableReleasePackages memexReleasePackages memexSource refreshableFixedOutputs supportedSystems;
       };
 
       packages = forAllSystems (system:
@@ -297,6 +374,9 @@
         }
         // nixpkgs.lib.optionalAttrs (builtins.hasAttr system memexReleasePackages) {
           memex = memexPkgFor system;
+        }
+        // nixpkgs.lib.optionalAttrs (builtins.hasAttr system himalayaReleasePackages) {
+          himalaya = himalayaPkgFor system;
         });
 
       homeConfigurations = systemHomeConfigurations // {

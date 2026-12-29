@@ -69,6 +69,23 @@
         "type": "github"
       }
     },
+    "himalaya": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795710574,
+        "narHash": "sha256-cFWCnXgFFQ8ciyhGhJXRKaOvCRBDtuUMBjZSsgLAQio=",
+        "owner": "pimalaya",
+        "repo": "himalaya",
+        "rev": "24f28e0f0a98d646cc72f68680891e8e1aa5ff29",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pimalaya",
+        "ref": "v3.0.0",
+        "repo": "himalaya",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -240,6 +257,7 @@
     "root": {
       "inputs": {
         "codex": "codex",
+        "himalaya": "himalaya",
         "home-manager": "home-manager",
         "keenable": "keenable",
         "memex": "memex",

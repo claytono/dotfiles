@@ -23,6 +23,7 @@ gh: 2.108.0
 git: 2.56.1
 git-crypt: 0.8.0
 herdr: 0.9.5
+himalaya: 3.0.0
 htop: 3.5.3
 jq: 1.8.2
 k9s: 0.60.0

@@ -38,6 +38,18 @@
       "depNameTemplate": "keenableai/keenable-cli",
       "datasourceTemplate": "github-releases",
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^flake\\.nix$/"
+      ],
+      "matchStrings": [
+        "himalaya\\s*=\\s*\\{\\s*url\\s*=\\s*\"github:pimalaya/himalaya\\?ref=(?<currentValue>v\\d+\\.\\d+\\.\\d+)\";"
+      ],
+      "depNameTemplate": "pimalaya/himalaya",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
     }
   ],
   "packageRules": [
@@ -67,12 +79,13 @@
       ],
       "matchDepNames": [
         "nicosuave/memex",
-        "keenableai/keenable-cli"
+        "keenableai/keenable-cli",
+        "pimalaya/himalaya"
       ],
       "addLabels": [
         "nix"
       ],
-      "description": "Label memex and keenable-cli releases, which keep the shared 14-day wait and manual review"
+      "description": "Label memex, keenable-cli and himalaya releases, which keep the shared 14-day wait and manual review"
     }
   ]
 }

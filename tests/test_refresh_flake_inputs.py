@@ -360,6 +360,30 @@ class FlakeReleasePackagingTest(unittest.TestCase):
                 )
             )
 
+    def test_himalaya_refresh_manifest_tracks_release_packages(self):
+        result = subprocess.run(
+            ["nix", "eval", "--json", ".#lib.refreshableFixedOutputs"],
+            cwd=SCRIPT_PATH.parent.parent,
+            check=True,
+            text=True,
+            capture_output=True,
+        )
+        records = json.loads(result.stdout)
+        himalaya_records = [
+            record for record in records if record.get("input") == "himalaya"
+        ]
+
+        self.assertEqual(1, len(himalaya_records))
+        record = himalaya_records[0]
+        self.assertEqual("flake.nix", record["file"])
+        self.assertEqual("sha256", record["hashType"])
+        self.assertEqual(
+            ["himalayaReleasePackages", "aarch64-darwin", "hash"],
+            record["attrPath"],
+        )
+        self.assertIn("/pimalaya/himalaya/releases/download/v", record["url"])
+        self.assertTrue(record["url"].endswith("/himalaya.aarch64-darwin.tgz"))
+
 
 if __name__ == "__main__":
     unittest.main()
