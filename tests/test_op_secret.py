@@ -449,6 +449,7 @@ class HelperTest(unittest.TestCase):
         self.assertIn("token", reply["error"])
         self.assertEqual(self.calls, [])
 
+    @patch.object(op_secret, "DENY_MEMORY", 60)
     def test_failure_is_remembered_without_reprompting(self):
         self.fail_with = "1Password: authorization denied"
         get = {"op": "get", "refs": {"X": "op-secret://v/item/field"}}
@@ -456,6 +457,16 @@ class HelperTest(unittest.TestCase):
         self.assertIn("ask the user", self.raw(get)["error"])
         self.assertEqual(len(self.calls), 1)
 
+    def test_a_failed_fetch_can_be_tried_again_after_the_delay(self):
+        self.fail_with = "1Password: authorization denied"
+        get = {"op": "get", "refs": {"X": "op-secret://v/item/field"}}
+        self.assertIn("denied", self.raw(get)["error"])
+        self.fail_with = None
+        time.sleep(op_secret.DENY_MEMORY + 0.1)
+        self.assertEqual(self.raw(get)["values"], {"X": "s3cret-value-123"})
+        self.assertEqual(len(self.calls), 2)
+
+    @patch.object(op_secret, "DENY_MEMORY", 60)
     def test_unexpected_failure_is_remembered_without_its_message(self):
         self.fail_with = UnicodeDecodeError("utf-8", b"\xffsecret", 0, 1, "bad")
         get = {"op": "get", "refs": {"X": "op-secret://v/item/field"}}
