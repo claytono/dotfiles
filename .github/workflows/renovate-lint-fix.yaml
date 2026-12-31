@@ -73,7 +73,7 @@ jobs:
     # here, and must match the lock the hook environments are built with.
     - name: Cache pre-commit
       if: steps.changes.outputs.lintable == 'true'
-      uses: claytono/github-actions/pre-commit-cache@1f69e44ee07ec106f08be769732bfba25159d177  # main
+      uses: claytono/github-actions/pre-commit-cache@44c2f7916e05e7843aa8565029eaa5d582d15989  # main
 
     - name: Run pre-commit hooks on changed files
       if: steps.changes.outputs.lintable == 'true'
